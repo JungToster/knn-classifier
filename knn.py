@@ -1,7 +1,10 @@
 """Классификация точек на плоскости методом k ближайших соседей (ЛР № 1)."""
 
+import json
 from collections import Counter
 from math import sqrt
+
+DATA_FILE = "data.json"
 
 
 def read_point(title):
@@ -76,9 +79,36 @@ def predict(data, unknown, k):
     return next(label for _, label in nearest if label in tied)
 
 
+def save_data(data, path):
+    """Сохраняет выборку в JSON-файл."""
+    plain = {label: [list(p) for p in points] for label, points in data.items()}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(plain, f, ensure_ascii=False)
+
+
+def load_data(path):
+    """Читает выборку из файла; None, если файла нет или он повреждён."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            raw = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return None
+    return {label: [tuple(p) for p in points] for label, points in raw.items()}
+
+
 def main():
     """Точка входа: ввод данных, классификация, вывод результата."""
-    data = collect_points()
+    data = load_data(DATA_FILE)
+    if data is not None:
+        total = sum(len(p) for p in data.values())
+        answer = input(
+            f"Найдена сохранённая выборка ({total} точек). Использовать? (y/n): "
+        )
+        if answer.strip().lower() != "y":
+            data = None
+    if data is None:
+        data = collect_points()
+        save_data(data, DATA_FILE)
     total = sum(len(p) for p in data.values())
     print(f"Введено {total} точек, метки классов: {', '.join(sorted(set(data)))}")
     unknown = read_point("Введите координаты точки неизвестного класса.")
