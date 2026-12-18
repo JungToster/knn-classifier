@@ -1,5 +1,6 @@
 """Классификация точек на плоскости методом k ближайших соседей (ЛР № 1)."""
 
+import json
 from collections import Counter
 from math import sqrt
 
@@ -74,6 +75,23 @@ def predict(data, unknown, k):
     max_votes = max(counts.values())
     tied = {label for label, count in counts.items() if count == max_votes}
     return next(label for _, label in nearest if label in tied)
+
+
+def save_data(data, path):
+    """Сохраняет выборку в JSON-файл."""
+    plain = {label: [list(p) for p in points] for label, points in data.items()}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(plain, f, ensure_ascii=False)
+
+
+def load_data(path):
+    """Читает выборку из файла; None, если файла нет или он повреждён."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            raw = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return None
+    return {label: [tuple(p) for p in points] for label, points in raw.items()}
 
 
 def main():
