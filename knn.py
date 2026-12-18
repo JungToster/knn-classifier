@@ -4,6 +4,8 @@ import json
 from collections import Counter
 from math import sqrt
 
+DATA_FILE = "data.json"
+
 
 def read_point(title):
     """Запрашивает координаты точки с клавиатуры и возвращает кортеж (x, y)."""
@@ -96,7 +98,17 @@ def load_data(path):
 
 def main():
     """Точка входа: ввод данных, классификация, вывод результата."""
-    data = collect_points()
+    data = load_data(DATA_FILE)
+    if data is not None:
+        total = sum(len(p) for p in data.values())
+        answer = input(
+            f"Найдена сохранённая выборка ({total} точек). Использовать? (y/n): "
+        )
+        if answer.strip().lower() != "y":
+            data = None
+    if data is None:
+        data = collect_points()
+        save_data(data, DATA_FILE)
     total = sum(len(p) for p in data.values())
     print(f"Введено {total} точек, метки классов: {', '.join(sorted(set(data)))}")
     unknown = read_point("Введите координаты точки неизвестного класса.")
