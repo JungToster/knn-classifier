@@ -96,6 +96,26 @@ def load_data(path):
     return {label: [tuple(p) for p in points] for label, points in raw.items()}
 
 
+def leave_one_out_accuracy(data):
+    """Оценивает долю верных ответов при k = 1 методом исключения по одному."""
+    total = 0
+    correct = 0
+    for true_label, points in data.items():
+        for idx, point in enumerate(points):
+            rest_data = {}
+            for label, pts in data.items():
+                if label == true_label:
+                    filtered = pts[:idx] + pts[idx + 1 :]
+                else:
+                    filtered = list(pts)
+                if filtered:
+                    rest_data[label] = filtered
+            if rest_data and predict(rest_data, point, 1) == true_label:
+                correct += 1
+            total += 1
+    return (correct / total) * 100.0 if total else 0.0
+
+
 def main():
     """Точка входа: ввод данных, классификация, вывод результата."""
     data = load_data(DATA_FILE)
