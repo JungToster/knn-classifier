@@ -131,6 +131,8 @@ def main():
         save_data(data, DATA_FILE)
     total = sum(len(p) for p in data.values())
     print(f"Введено {total} точек, метки классов: {', '.join(sorted(set(data)))}")
+    accuracy = leave_one_out_accuracy(data)
+    print(f"Доля верных ответов при k = 1 (исключение по одному): {accuracy:.1f}%")
     unknown = read_point("Введите координаты точки неизвестного класса.")
     k = read_k(total)
     print(f"Ближайшие соседи точки {unknown}:")
